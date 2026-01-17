@@ -1,0 +1,74 @@
+# Virtual Environment
+venv/
+env/
+.venv/
+.env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.pyc
+nul
+**/nul
+
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+*.egg
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Graph storage
+graph_storage/
+
+# Vector store
+vector_store/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Temporary files
+temp_repos/
+*.log
+*.tmp
+
+# MacOS
+.DS_Store
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Byte-compiled / optimized / DLL files
+*.pyc
+*.pyo
+*.pyd
+
+# Node.js / Frontend
+node_modules/
+frontend/dist/
+
+# AI Tool Specifics
+.server.pid
+audio_cache/
+temp_repos/
+graph_storage/
+vector_store/
+
+# Null files
+nul
+**/nul
+__pycache__/
+*.pyc
