@@ -19,8 +19,8 @@ EXAMPLES:
 This file provides a simple CLI for common operations.
 For full control, use run.py or uvicorn directly.
 
-Authors: [Your Name], Jerry Wu, Aryan Verma, Shan Truong
-Last Edited: 2026-01-13
+Authors: Aryan Verma, Shan Truong, Jerry Wu
+Last Edited: 2026-01-17
 """
 
 import sys
