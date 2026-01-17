@@ -29,7 +29,7 @@ Usage:
     blast = calculate_blast_radius(graph, ["utils.py"])
     hotspots = identify_hotspots(graph, top_n=10)
 
-Author: Shan Truong
+Authors: Aryan Verma, Jerry Wu, Shan Truong
 Last Edited: 2026-01-17
 """
 

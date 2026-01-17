@@ -29,7 +29,7 @@ Usage:
         imports=[import1, import2, ...]
     )
 
-Author: Shan Truong
+Authors: Aryan Verma, Jerry Wu, Shan Truong
 Last Edited: 2026-01-17
 """
 

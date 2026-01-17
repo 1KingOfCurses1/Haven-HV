@@ -40,7 +40,7 @@ Environment Variables:
     EMBEDDING_PROVIDER: Embedding model provider
     EMBEDDING_API_KEY: API key for embeddings
 
-Author: Shan Truong
+Author: Shan Truong, Aryan Verma, Jerry Wu
 Last Edited: 2026-01-17
 """
 

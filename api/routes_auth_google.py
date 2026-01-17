@@ -8,7 +8,8 @@ Endpoints:
     GET /api/auth/google/login    - Redirect to Google OAuth
     GET /api/auth/google/callback - Handle OAuth callback
 
-Author: Auto-generated
+Authors: Aryan Verma, Jerry Wu, Shan Truong
+Last Edited: 2026-01-17
 """
 
 from typing import Optional

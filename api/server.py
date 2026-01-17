@@ -20,7 +20,7 @@ USAGE:
 This file simply re-exports the app from main.py for convenience.
 All actual configuration is in api/main.py.
 
-Authors: Shan Truong, Jerry Wu, Aryan Verma
+Authors: Aryan Verma, Jerry Wu, Shan Truong
 Last Edited: 2026-01-17
 """
 

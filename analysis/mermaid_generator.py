@@ -51,7 +51,7 @@ FUNCTIONS:
 - _edge_to_mermaid(): Convert single edge to syntax
 - _sanitize_id(): Clean file path for valid Mermaid ID
 
-Author: Shan Truong
+Authors: Aryan Verma, Jerry Wu, Shan Truong
 Last Edited: 2026-01-17
 """
 

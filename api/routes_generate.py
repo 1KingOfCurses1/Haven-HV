@@ -7,7 +7,8 @@ API endpoints for applying refactor plans by generating actual code.
 Endpoints:
     POST /api/repos/{id}/refactor/{plan_id}/apply - Apply refactor plan to generate code
 
-Author: Auto-generated
+Authors: Aryan Verma, Jerry Wu, Shan Truong
+Last Edited: 2026-01-17
 """
 
 from typing import Optional, List

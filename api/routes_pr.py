@@ -7,7 +7,8 @@ API endpoints for creating Pull Requests from refactor plans.
 Endpoints:
     POST /api/repos/{id}/refactor/{plan_id}/create-pr - Create PR from refactor plan
 
-Author: Auto-generated
+Authors: Aryan Verma, Jerry Wu, Shan Truong
+Last Edited: 2026-01-17
 """
 
 from typing import Optional

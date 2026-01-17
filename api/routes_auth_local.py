@@ -8,7 +8,8 @@ Endpoints:
     POST /api/auth/register - Create new account
     POST /api/auth/login    - Login with username/password or email/password
 
-Author: Auto-generated
+Authors: Aryan Verma, Jerry Wu, Shan Truong
+Last Edited: 2026-01-17
 """
 
 from typing import Optional

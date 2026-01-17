@@ -8,7 +8,8 @@ Endpoints:
     POST /api/repos/{id}/test - Run tests
     GET /api/repos/{id}/test/status - Get test run status
 
-Author: Auto-generated
+Authors: Aryan Verma, Jerry Wu, Shan Truong
+Last Edited: 2026-01-17
 """
 
 from typing import Optional, List

@@ -12,7 +12,8 @@ Endpoints:
     PATCH /api/conversations/{conv_id} - Update conversation title
     DELETE /api/conversations/{conv_id} - Delete conversation
 
-Author: Auto-generated
+Authors: Aryan Verma, Jerry Wu, Shan Truong
+Last Edited: 2026-01-17
 """
 
 from typing import Optional, List
