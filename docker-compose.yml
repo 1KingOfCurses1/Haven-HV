@@ -1,0 +1,53 @@
+# ============================================
+# AI Repo Tool - Docker Compose
+# ============================================
+# Start everything with: docker-compose up
+# Stop with: docker-compose down
+# ============================================
+
+version: '3.8'
+
+services:
+  # Main Application
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ai-repo-tool
+    ports:
+      - "8000:8000"
+    environment:
+      # API Keys (loaded from .env file)
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - LLM_API_KEY=${LLM_API_KEY:-${GEMINI_API_KEY}}
+
+      # Database (MongoDB)
+      - MONGODB_URI=${MONGODB_URI}
+      - MONGODB_DATABASE=${MONGODB_DATABASE:-haven}
+
+      # Vector Store
+      - VECTOR_PROVIDER=mongodb
+
+      # Application
+      - APP_ENV=production
+      - LOG_LEVEL=INFO
+    volumes:
+      # Persist data
+      - ./data:/app/data
+      - ./repos:/app/repos
+      - ./logs:/app/logs
+    networks:
+      - ai-repo-network
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:8000/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  ai-repo-network:
+    driver: bridge
+
+volumes: # Any other volumes if needed
