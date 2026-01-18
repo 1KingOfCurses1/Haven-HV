@@ -227,21 +227,21 @@ class MongoDBVectorStore:
         collection = await self._get_collection()
         
         # Build vector search aggregation pipeline
-        vector_search_stage = {
-            "$vectorSearch": {
-                "index": "vector_index",
-                "path": "embedding",
-                "queryVector": vector,
-                "numCandidates": top_k * 10,  # More candidates for better recall
-                "limit": top_k
-            }
+        # NOTE: For MongoDB Atlas Vector Search, putting the filter INSIDE the $vectorSearch 
+        # stage is much more efficient and reliable for multi-repo search.
+        vector_search_config = {
+            "index": "vector_index",
+            "path": "embedding",
+            "queryVector": vector,
+            "numCandidates": top_k * 10,
+            "limit": top_k
         }
         
-        pipeline = [vector_search_stage]
-        
-        # Add filter stage if provided
+        # Add filter to vector search if provided
         if filter:
-            pipeline.append({"$match": filter})
+            vector_search_config["filter"] = filter
+            
+        pipeline = [{"$vectorSearch": vector_search_config}]
         
         # Project fields and add score
         pipeline.append({
@@ -271,6 +271,13 @@ class MongoDBVectorStore:
                     end_line=doc.get("end_line", 0),
                     metadata=doc.get("metadata", {})
                 ))
+            
+            # If we got 0 results from vector search but we have a filter, 
+            # maybe the index isn't ready or filter failed. Try fallback.
+            if not results and filter:
+                print(f"[MongoDB] Vector search returned 0 results, trying fallback for repo: {filter.get('repo_id')}")
+                results = await self._fallback_query(vector, top_k, filter)
+                
         except Exception as e:
             print(f"[MongoDB] Vector search error: {e}")
             # Fallback to simple query if vector search fails

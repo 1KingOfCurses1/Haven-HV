@@ -23,8 +23,12 @@ function GraphModal({ repoId, onClose }) {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(null)
     const [direction, setDirection] = useState('TD')
+    const [zoom, setZoom] = useState(1)
+    const [isDragging, setIsDragging] = useState(false)
+    const [dragPos, setDragPos] = useState({ x: 0, y: 0, left: 0, top: 0 })
 
     useEffect(() => {
+        setZoom(1); // Reset magnification when switching views
         fetchDiagram()
     }, [repoId, direction])
 
@@ -41,11 +45,17 @@ function GraphModal({ repoId, onClose }) {
 
             // Re-render mermaid diagram
             if (window.mermaid) {
+                window.mermaid.initialize({
+                    startOnLoad: false,
+                    theme: 'dark',
+                    flowchart: { useMaxWidth: false, htmlLabels: true },
+                    securityLevel: 'loose',
+                });
+
                 setTimeout(async () => {
                     const element = document.getElementById('mermaid-diagram-container');
                     if (element && data.mermaid) {
                         try {
-                            // Clear previous content
                             element.innerHTML = `<pre class="mermaid">${data.mermaid}</pre>`;
                             await window.mermaid.run({
                                 nodes: [element.querySelector('.mermaid')]
@@ -63,11 +73,56 @@ function GraphModal({ repoId, onClose }) {
         }
     };
 
+    // Apply zoom to the SVG itself
+    useEffect(() => {
+        const svg = document.querySelector('.diagram-container .mermaid-scroll-viewer svg');
+        if (svg) {
+            svg.style.transform = `scale(${zoom})`;
+            svg.style.transformOrigin = 'top center';
+            svg.style.transition = 'transform 0.2s ease-out';
+        }
+    }, [zoom, diagram]);
+
     const handleCopy = () => {
         if (diagram?.mermaid) {
             navigator.clipboard.writeText(diagram.mermaid);
         }
     };
+
+    const handleZoomIn = () => setZoom(prev => Math.min(prev + 0.2, 3));
+    const handleZoomOut = () => setZoom(prev => Math.max(prev - 0.2, 0.4));
+    const handleResetZoom = () => {
+        setZoom(1);
+        const container = document.getElementById('mermaid-diagram-container');
+        if (container) {
+            container.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+        }
+    };
+
+    // Robust Panning Logic
+    const handleMouseDown = (e) => {
+        const container = e.currentTarget;
+        setIsDragging(true);
+        setDragPos({
+            x: e.clientX,
+            y: e.clientY,
+            left: container.scrollLeft,
+            top: container.scrollTop
+        });
+    };
+
+    const handleMouseMove = (e) => {
+        if (!isDragging) return;
+        const container = e.currentTarget;
+
+        const dx = e.clientX - dragPos.x;
+        const dy = e.clientY - dragPos.y;
+
+        container.scrollLeft = dragPos.left - dx;
+        container.scrollTop = dragPos.top - dy;
+    };
+
+    const handleMouseUp = () => setIsDragging(false);
 
     return (
         <div className="modal-overlay" onClick={onClose}>
@@ -91,6 +146,18 @@ function GraphModal({ repoId, onClose }) {
                             <option value="RL">Right → Left</option>
                         </select>
                     </div>
+
+                    <div className="control-group zoom-group">
+                        <span>Magnify</span>
+                        <div className="zoom-actions">
+                            <button className="zoom-btn" onClick={handleZoomOut} title="Zoom Out">-</button>
+                            <span className="zoom-level">{Math.round(zoom * 100)}%</span>
+                            <button className="zoom-btn" onClick={handleZoomIn} title="Zoom In">+</button>
+                            <button className="btn-secondary btn-xs" onClick={handleResetZoom}>Reset</button>
+                        </div>
+                    </div>
+
+                    <div style={{ flex: 1 }}></div>
 
                     <button className="btn-secondary" onClick={handleCopy}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -124,7 +191,14 @@ function GraphModal({ repoId, onClose }) {
 
                     {!loading && !error && (
                         <div className="diagram-container">
-                            <div id="mermaid-diagram-container">
+                            <div
+                                id="mermaid-diagram-container"
+                                className={`mermaid-scroll-viewer ${isDragging ? 'dragging' : ''}`}
+                                onMouseDown={handleMouseDown}
+                                onMouseMove={handleMouseMove}
+                                onMouseUp={handleMouseUp}
+                                onMouseLeave={handleMouseUp}
+                            >
                                 {/* Mermaid renders here */}
                             </div>
                             {diagram && (

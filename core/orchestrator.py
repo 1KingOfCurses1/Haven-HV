@@ -404,7 +404,8 @@ class Orchestrator:
     async def answer_question(
         self,
         repo_id: str,
-        question: str
+        question: str,
+        summary: str = ""
     ) -> Answer:
         """
         Answer a question about the repository.
@@ -434,11 +435,21 @@ class Orchestrator:
         from reasoning.question_answerer import question_answerer
         from storage.question_store import question_store
         
+        # Get repository metadata for context
+        repo_meta = {
+            "name": repo.name,
+            "url": repo.url,
+            "owner": repo.url.split("github.com/")[1].split("/")[0] if "github.com/" in repo.url else "Unknown",
+            "description": repo.error_message if repo.status == RepoStatus.ERROR else "", # Using fields available
+            "file_count": repo.file_count,
+            "line_count": repo.line_count
+        }
+
         # Get recent history
         history = await self.get_question_history(repo_id, limit=5)
-        
+
         # Generate answer
-        answer = await question_answerer.answer(repo_id, question, history)
+        answer = await question_answerer.answer(repo_id, question, history, summary=summary, repo_metadata=repo_meta)
         
         # Save to history
         q = Question(repo_id=repo_id, text=question)

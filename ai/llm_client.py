@@ -316,7 +316,34 @@ Provide a detailed, authoritative answer. Reference specific files using [filena
                 else:
                     raise LLMError(f"Failed to parse JSON response: {e}")
         
-        return {}
+    
+    async def summarize(self, text: str, max_words: int = 150) -> str:
+        """
+        Summarizes the given text into a concise paragraph.
+        Used for conversation memory management.
+        """
+        prompt = (
+            f"Please provide a concise but comprehensive summary of the following conversation history. "
+            f"Focus on the main topics discussed, decisions made, and key code entities mentioned. "
+            f"Keep it under {max_words} words.\n\n"
+            f"CONVERSATION:\n{text}\n\n"
+            f"SUMMARY:"
+        )
+        
+        try:
+            response = await self.complete(
+                prompt,
+                LLMOptions(
+                    system_prompt="You are an expert technical assistant that summarizes chat history.",
+                    temperature=0.2,
+                    max_tokens=300
+                )
+            )
+            return response.content
+        except Exception as e:
+            print(f"Summarization failed: {e}")
+            # Fallback to truncated text
+            return text[:500] + "..."
     
     def count_tokens(self, text: str) -> int:
         """

@@ -20,6 +20,8 @@ import GraphModal from './GraphModal'
 import RefactorModal from './RefactorModal'
 import TestDashboard from './TestDashboard'
 import AudioPlayer from './AudioPlayer'
+import ReactMarkdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 import api from '../config'
 
 function ChatInterface({ repo, conversation, onConversationCreated, onBack }) {
@@ -260,12 +262,19 @@ function ChatInterface({ repo, conversation, onConversationCreated, onBack }) {
                                 {message.role === 'user' ? '👤' : '🤖'}
                             </div>
                             <div className="message-content">
-                                <div className="message-text" dangerouslySetInnerHTML={{
-                                    __html: message.content
-                                        .replace(/\[.*?:.*?\]/g, '') // Strip [file:line] citations
-                                        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                                        .replace(/\n/g, '<br/>')
-                                }} />
+                                <div className="message-text">
+                                    {message.role === 'assistant' ? (
+                                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                                            {message.content.replace(/\[.*?:.*?\]/g, '')}
+                                        </ReactMarkdown>
+                                    ) : (
+                                        <div dangerouslySetInnerHTML={{
+                                            __html: message.content
+                                                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                                                .replace(/\n/g, '<br/>')
+                                        }} />
+                                    )}
+                                </div>
 
                                 {message.confidence > 0 && (
                                     <div className="message-confidence">

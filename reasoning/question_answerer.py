@@ -107,7 +107,9 @@ class QuestionAnswerer:
         self, 
         repo_id: str, 
         question: str,
-        history: Optional[list[Question]] = None
+        history: Optional[list[Question]] = None,
+        summary: str = "",
+        repo_metadata: Optional[dict] = None
     ) -> Answer:
         """
         Main entry point. Returns complete answer with citations.
@@ -126,7 +128,7 @@ class QuestionAnswerer:
         
         # Generate answer using LLM
         raw_answer = await self.generate_answer(
-            question, chunks, {"repo_id": repo_id}, history
+            question, chunks, repo_metadata or {"repo_id": repo_id}, history, summary=summary
         )
         
         # Parse citations from the answer
@@ -266,6 +268,7 @@ class QuestionAnswerer:
     ) -> list[RetrievedChunk]:
         """
         Retrieves code chunks optimized for question type.
+        Uses Hybrid Search (Keyword + Semantic) for maximum intelligence.
         """
         chunks = []
         q_lower = question.lower()
@@ -300,11 +303,31 @@ class QuestionAnswerer:
                         content=f.content[:2000] + ("..." if len(f.content) > 2000 else ""),
                         start_line=1,
                         end_line=min(100, f.line_count),
-                        score=1.0  # Perfect score for direct match
+                        score=1.1  # Better than perfect score for direct match
                     ))
 
-        # 2. Semantic Retrieval
-        # Embed the question
+        # 1b. Project Structure Lookup (e.g., "what are all the files", "show me the project structure")
+        # For global questions, we want the LLM to know what files exist even if they aren't retrieved by similarity
+        if any(word in q_lower for word in ["files", "structure", "folder", "directory", "list", "overview"]):
+            from storage.file_store import file_store
+            all_files = await file_store.get_files_for_repo(repo_id)
+            if all_files:
+                file_list_str = "\n".join([f"- {f.path} ({f.line_count} lines)" for f in all_files[:200]])
+                if len(all_files) > 200:
+                    file_list_str += f"\n... and {len(all_files) - 200} more files."
+                
+                chunks.append(RetrievedChunk(
+                    id="project_structure",
+                    file_id="project_structure",
+                    file_path="PROJECT_STRUCTURE.md",
+                    content=f"Project File List:\n{file_list_str}",
+                    start_line=1,
+                    end_line=len(all_files),
+                    score=1.1
+                ))
+
+        # 2. Semantic & Keyword (Hybrid) Retrieval
+        # Embed the question for semantic search
         query_embedding = await embedding_service.embed_text(question)
         
         # Determine number of results based on question type
@@ -317,12 +340,24 @@ class QuestionAnswerer:
         if any(word in q_lower for word in ["readme", "overview", "about", "project"]):
             top_k = max(top_k, 15)
         
-        # Query vector store
-        results = await vector_store.query(
-            vector=query_embedding,
-            top_k=top_k,
-            filter={"repo_id": repo_id}
-        )
+        # Perform Search (Using Hybrid if using MongoDB)
+        results = []
+        if hasattr(vector_store, 'hybrid_search'):
+            # MongoDB Atlas supports hybrid search (text index + vector index)
+            # This is MUCH more intelligent as it catches exact variable names
+            results = await vector_store.hybrid_search(
+                query_text=question,
+                vector=query_embedding,
+                top_k=top_k,
+                repo_id=repo_id
+            )
+        else:
+            # Fallback to pure semantic search (ChromaDB etc.)
+            results = await vector_store.query(
+                vector=query_embedding,
+                top_k=top_k,
+                filter={"repo_id": repo_id}
+            )
         
         # Convert to RetrievedChunk objects (avoid duplicates from direct lookup)
         existing_paths = {c.file_path for c in chunks}
@@ -351,7 +386,8 @@ class QuestionAnswerer:
         question: str,
         chunks: list[RetrievedChunk],
         repo_metadata: dict,
-        history: Optional[list[Question]] = None
+        history: Optional[list[Question]] = None,
+        summary: str = ""
     ) -> str:
         """
         Calls LLM to generate answer. Returns raw LLM output.
@@ -371,27 +407,56 @@ class QuestionAnswerer:
         
         # Format history
         history_text = ""
+        if summary:
+            history_text += f"\nConversation Summary (Old context):\n{summary}\n"
+            
         if history:
             history_entries = []
-            for h in reversed(history[:5]):  # Take last 5 turn, in chrono order
+            for h in reversed(history[:5]):  # Take last 5 turns, in chrono order
                 ans_text = h.answer.text if h.answer else "No answer"
                 history_entries.append(f"User: {h.text}\nAssistant: {ans_text}")
-            history_text = "\n\nConversation History:\n" + "\n---\n".join(history_entries) + "\n"
+            history_text += "\nRecent Conversation History:\n" + "\n---\n".join(history_entries) + "\n"
 
-        prompt = f"""You are a code assistant and technical writer. Answer the following question about the codebase.
-Use the provided code snippets and documentation (like README files) as context.
+        # Repo specific info
+        repo_info = f"REPOSITORY METADATA:\n"
+        repo_info += f"- Name: {repo_metadata.get('name', 'Unknown')}\n"
+        repo_info += f"- Owner/Author: {repo_metadata.get('owner', 'Unknown')}\n"
+        repo_info += f"- URL: {repo_metadata.get('url', 'Unknown')}\n"
+        if repo_metadata.get('description'):
+            repo_info += f"- Description: {repo_metadata.get('description')}\n"
+        repo_info += f"- Stats: {repo_metadata.get('file_count', 0)} files, {repo_metadata.get('line_count', 0)} lines\n"
 
-If the user asks for the README or an overview, and a README file is provided in the context, 
-summarize it clearly. If you don't see the README in the context but see relevant code, 
-answer based on the code. Do NOT output any citations, line numbers, or brackets like [file:line]. answer only in plain text.
+        prompt = f"""You are HAVEN, an ELITE AI STAFF ENGINEER with 20+ years of experience.
+You are helping the user understand this codebase. Speak with ABSOLUTE AUTHORITY and CONFIDENCE.
 
-Context:
+{repo_info}
+
+Your primary goal is to be intelligent, decisive, and accurate. 
+- If you find the answer, state it clearly as a fact.
+- Do NOT use hedging language like "I think", "It seems", or "possibly".
+- Use the provided context to explain HOW things work, not just WHAT they are.
+- If you see architectural patterns (MVVM, Singleton, etc.), point them out.
+
+CONTEXT (Code & Documentation):
 {context}
 
 {history_text}
-Question: {question}
 
-Answer:"""
+USER QUESTION: {question}
+
+INSTRUCTIONS FOR ANSWER:
+1. Be technical, brilliant, and highly structured.
+2. Use **Premium Markdown** formatting (Gemini/ChatGPT style):
+   - **ALWAYS** use `###` subheadings for distinct logical sections.
+   - **ALWAYS** use **bolding** for file names, class names, functions, and key technical terms.
+   - Use `inline code` for variables and small snippets.
+   - Use full ```code blocks``` for multi-line implementation details.
+   - Use clean, spaced bullet points for lists.
+   - Ensure a **double newline** between all blocks (paragraphs, headers, lists) for high readability.
+3. Avoid dense blocks of text. If a paragraph is longer than 3-4 lines, break it up or use a list.
+4. Speak with the authority of an Elite Staff Engineer. No fluff, no filler.
+
+LEAD STAFF ENGINEER RESPONSE:"""
         
         if client is None:
             # Mock response for testing
@@ -403,9 +468,9 @@ Answer:"""
             response = await client.complete(
                 prompt,
                 LLMOptions(
-                    system_prompt="You are a helpful code assistant that answers questions about codebases.",
+                    system_prompt="You are HAVEN, a decisive and brilliant AI Staff Engineer.",
                     max_tokens=config.llm.max_tokens,
-                    temperature=config.llm.temperature
+                    temperature=0.2 # Lower temperature for more factual authority
                 )
             )
             return response.content
@@ -465,31 +530,38 @@ Answer:"""
         chunks: list[RetrievedChunk]
     ) -> float:
         """
-        Estimates confidence based on various factors.
+        Estimates confidence based on retrieval quality and AI tone.
         """
-        confidence = 0.5  # Base confidence
+        confidence = 0.7  # Start higher for an authoritative AI
         
-        # Boost for citations
+        # Boost for citations (evidence)
         if citations:
-            confidence += min(0.2, len(citations) * 0.05)
+            confidence += min(0.15, len(citations) * 0.05)
         
-        # Boost for high relevance scores
+        # Boost for high-priority chunks (Project Structure / README)
+        has_structure = any(c.score > 1.0 for c in chunks)
+        if has_structure:
+            confidence += 0.1
+            
+        # Retrieval quality check
         if chunks:
-            avg_score = sum(c.score for c in chunks) / len(chunks)
-            confidence += avg_score * 0.2
+            # Filter out project structure from avg score for accuracy
+            code_chunks = [c for c in chunks if c.score <= 1.0]
+            if code_chunks:
+                avg_score = sum(c.score for c in code_chunks) / len(code_chunks)
+                confidence += avg_score * 0.1
         
-        # Reduce for uncertainty phrases
-        uncertainty_phrases = [
-            "i'm not sure", "might be", "possibly", "unclear",
-            "i don't know", "cannot determine"
+        # Reduce for EXTREME uncertainty only
+        hard_failure_phrases = [
+            "i don't know", "cannot determine", "no information available"
         ]
         answer_lower = raw_answer.lower()
-        for phrase in uncertainty_phrases:
+        for phrase in hard_failure_phrases:
             if phrase in answer_lower:
-                confidence -= 0.1
+                confidence -= 0.3
         
         # Clamp to [0, 1]
-        return max(0.0, min(1.0, confidence))
+        return max(0.0, min(1.0, round(confidence, 2)))
     
     def _mock_answer(
         self, 

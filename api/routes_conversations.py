@@ -224,7 +224,8 @@ async def add_message(conv_id: str, req: AddMessageRequest, request: Request):
             # Call the AI to answer the question
             answer = await orchestrator.answer_question(
                 repo_id=conversation.repo_id,
-                question=req.content
+                question=req.content,
+                summary=full_conversation.summary
             )
 
             print(f"[CONV] AI response generated: {len(answer.text)} chars")
@@ -255,7 +256,7 @@ async def add_message(conv_id: str, req: AddMessageRequest, request: Request):
             )
 
             # Return both messages
-            return {
+            response_data = {
                 "messages": [
                     MessageResponse(
                         id=user_message.id,
@@ -273,6 +274,17 @@ async def add_message(conv_id: str, req: AddMessageRequest, request: Request):
                     )
                 ]
             }
+
+            # Trigger memory management in the background to summarize old messages
+            try:
+                from reasoning.memory_manager import memory_manager
+                import asyncio
+                # Run in background to not block the response
+                asyncio.create_task(memory_manager.manage_conversation_memory(conv_id))
+            except Exception as e:
+                print(f"[Memory] Background management failed: {e}")
+
+            return response_data
 
         except ValueError as e:
             # Repository not ready or other validation error

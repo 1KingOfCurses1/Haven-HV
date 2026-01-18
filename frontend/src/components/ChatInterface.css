@@ -149,13 +149,84 @@
 }
 
 .message-text {
-    font-size: 15px;
-    line-height: 1.7;
+    font-size: 15.5px;
+    line-height: 1.8;
     color: var(--text-primary);
 }
 
 .message-text strong {
     font-weight: 600;
+    color: #fff;
+    /* Brighter white for emphasis */
+}
+
+/* Markdown Styling - Gemini/ChatGPT Style */
+.message-text h3 {
+    font-size: 1.1rem;
+    margin: 28px 0 14px 0;
+    font-weight: 600;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.message-text h3::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 18px;
+    background: var(--accent);
+    border-radius: 2px;
+}
+
+.message-text p {
+    margin: 16px 0;
+}
+
+.message-text ul,
+.message-text ol {
+    margin: 16px 0 16px 24px;
+    padding: 0;
+}
+
+.message-text li {
+    margin: 10px 0;
+    padding-left: 4px;
+}
+
+.message-text li::marker {
+    color: var(--accent);
+    font-weight: bold;
+}
+
+.message-text code {
+    background: var(--bg-tertiary);
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.9em;
+    border: 1px solid var(--border-color);
+    color: #e2e8f0;
+}
+
+.message-text pre {
+    background: #0d0d0d;
+    /* Slightly darker for code contrast */
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    margin: 24px 0;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.message-text pre code {
+    background: transparent;
+    padding: 0;
+    border: none;
+    font-size: 13.5px;
+    line-height: 1.6;
 }
 
 /* Citations */

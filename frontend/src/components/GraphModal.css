@@ -40,20 +40,22 @@
 }
 
 .modal {
-    background: rgba(30, 30, 30, 0.85);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(10, 10, 10, 0.98);
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: var(--radius-xl);
-    width: 100%;
-    max-width: 900px;
-    max-height: 80vh;
+    width: 95%;
+    max-width: 1100px;
+    height: auto;
+    max-height: 90vh;
     display: flex;
     flex-direction: column;
     animation: modalSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow:
-        0 25px 50px -12px rgba(0, 0, 0, 0.5),
-        0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+    box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+    position: relative;
+    margin: auto;
 }
 
 @keyframes modalSlideUp {
@@ -129,10 +131,62 @@
     cursor: pointer;
 }
 
+/* Zoom Controls */
+.zoom-group {
+    margin-left: 12px;
+    padding-left: 20px;
+    border-left: 1px solid var(--border-color);
+}
+
+.zoom-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-tertiary);
+    padding: 4px 10px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+}
+
+.zoom-btn {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: none;
+    border-radius: 4px;
+    color: var(--text-primary);
+    cursor: pointer;
+    font-weight: bold;
+    transition: all var(--transition-fast);
+}
+
+.zoom-btn:hover {
+    background: var(--accent);
+    color: white;
+}
+
+.zoom-level {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    min-width: 45px;
+    text-align: center;
+}
+
+.btn-xs {
+    padding: 2px 8px;
+    font-size: 11px;
+}
+
 .modal-content {
-    flex: 1;
-    overflow-y: auto;
-    padding: 24px;
+    overflow: auto;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 200px;
 }
 
 /* Loading State */
@@ -183,18 +237,46 @@
 
 /* Diagram */
 .diagram-container {
+    flex: 1;
     display: flex;
     flex-direction: column;
+    min-height: 0;
+    padding: 24px;
     gap: 16px;
 }
 
-.diagram-container .mermaid {
-    background: var(--bg-tertiary);
+.diagram-container .mermaid-scroll-viewer {
+    background: #050505;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
-    padding: 24px;
-    overflow-x: auto;
-    font-size: 12px;
+    padding: 32px;
+    overflow: auto;
+    font-size: 14px;
+    min-height: 500px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    /* Fix: scroll origin should be at the start */
+    cursor: grab;
+    user-select: none;
+    position: relative;
+}
+
+.diagram-container .mermaid-scroll-viewer.dragging {
+    cursor: grabbing;
+    scroll-behavior: auto;
+}
+
+.diagram-container .mermaid-scroll-viewer svg {
+    max-width: none !important;
+    height: auto !important;
+    flex-shrink: 0;
+    /* Prevent the flexbox from crushing the SVG width */
+}
+
+#mermaid-diagram-container {
+    width: 100%;
+    height: 100%;
 }
 
 .diagram-stats {

@@ -53,6 +53,7 @@ class Conversation:
     title: str
     created_at: datetime
     updated_at: datetime
+    summary: str = ""
     messages: List[Message] = field(default_factory=list)
 
 
@@ -81,6 +82,7 @@ def _doc_to_conversation(doc: dict, messages: List[Message] = None) -> Conversat
         title=doc.get("title", "New Conversation"),
         created_at=doc.get("created_at", datetime.utcnow()),
         updated_at=doc.get("updated_at", datetime.utcnow()),
+        summary=doc.get("summary", ""),
         messages=messages or []
     )
 
@@ -135,7 +137,8 @@ class ConversationStore:
             "user_id": user_id,
             "title": title,
             "created_at": now,
-            "updated_at": now
+            "updated_at": now,
+            "summary": ""
         }
         
         await conversations.insert_one(conv_doc)
@@ -147,6 +150,7 @@ class ConversationStore:
             title=title,
             created_at=now,
             updated_at=now,
+            summary="",
             messages=[]
         )
     
