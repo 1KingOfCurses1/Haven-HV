@@ -1,0 +1,45 @@
+
+#
+# ==================================
+# AI Repo Tool - Python Dependencies
+# API Framework
+# Code Parsing
+# Core Framework
+# Database
+# Git Integration
+# HTTP Client
+# If using Gemini (default): Make sure google-generativeai installs successfully
+# If you get errors, try: pip install google-generativeai --upgrade
+# Install with: pip install -r requirements.txt
+# LLM Providers
+# Testing (dev only)
+# Utilities
+# Database (Now using MongoDB Atlas)
+aiofiles>=23.0.0
+aiohttp>=3.9.0
+# aiosqlite removed
+anthropic>=0.18.0
+chromadb>=0.4.0
+fastapi>=0.109.0
+gitpython>=3.1.0
+google-genai>=0.1.0
+google-generativeai>=0.4.0
+httpx>=0.26.0
+openai>=1.0.0
+pydantic-settings>=2.0.0
+pydantic>=2.0.0
+pytest-asyncio>=0.23.0
+pytest>=8.0.0
+python-dotenv>=1.0.0
+requests>=2.31.0
+# sqlalchemy removed
+tenacity>=8.2.0
+tiktoken>=0.5.0
+tree-sitter>=0.20.0
+slowapi==0.1.9
+uvicorn>=0.27.0
+
+# Hackathon Prize Features
+elevenlabs>=1.0.0  # Voice briefings (Best Use of ElevenLabs)
+pymongo>=4.6.0     # MongoDB Atlas (Best Use of MongoDB Atlas)
+motor>=3.3.0       # Async MongoDB driver
