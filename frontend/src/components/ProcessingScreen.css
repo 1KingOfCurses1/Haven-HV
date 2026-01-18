@@ -1,0 +1,223 @@
+/**
+ * Processing Screen Styles
+ * ========================
+ * 
+ * Styles for the progress bar, step items, and pulsing animations
+ * used during the repository analysis phase.
+ * 
+ * Author: Aryan Verma, Shan Truong, Jerry Wu
+ * Last Edited: 2026-01-17
+ */
+
+.processing {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+}
+
+.processing-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 40px;
+    max-width: 400px;
+    width: 100%;
+}
+
+/* Header */
+.processing-header {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.processing-spinner {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 8px;
+}
+
+.spinner-ring {
+    width: 100%;
+    height: 100%;
+    animation: rotate 1.5s linear infinite;
+}
+
+.spinner-ring circle {
+    stroke: var(--accent);
+    stroke-linecap: round;
+    stroke-dasharray: 80, 200;
+    stroke-dashoffset: 0;
+    animation: dash 1.5s ease-in-out infinite;
+}
+
+@keyframes rotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes dash {
+    0% {
+        stroke-dasharray: 1, 200;
+        stroke-dashoffset: 0;
+    }
+
+    50% {
+        stroke-dasharray: 80, 200;
+        stroke-dashoffset: -35;
+    }
+
+    100% {
+        stroke-dasharray: 80, 200;
+        stroke-dashoffset: -120;
+    }
+}
+
+.processing-header h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.processing-message {
+    color: var(--text-secondary);
+    font-size: 15px;
+}
+
+/* Progress Bar */
+.progress-container {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--bg-tertiary);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #8b5cf6);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+.progress-percent {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    min-width: 40px;
+}
+
+/* Steps */
+.steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+}
+
+.step.complete {
+    border-color: var(--success);
+}
+
+.step.active {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+}
+
+.step.pending {
+    opacity: 0.5;
+}
+
+.step-indicator {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--bg-tertiary);
+}
+
+.step.complete .step-indicator {
+    background: var(--success);
+    color: white;
+}
+
+.step.complete .step-indicator svg {
+    width: 14px;
+    height: 14px;
+}
+
+.step-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--accent);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.step-label {
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.step.pending .step-label {
+    color: var(--text-muted);
+}
+
+/* Cancel Button */
+.cancel-btn {
+    margin-top: 16px;
+}
+
+/* Error State */
+.processing-error {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.error-icon {
+    font-size: 48px;
+}
+
+.processing-error h2 {
+    font-size: 1.5rem;
+    color: var(--error);
+}
+
+.processing-error p {
+    color: var(--text-secondary);
+    font-size: 15px;
+}

@@ -1,0 +1,371 @@
+/**
+ * Refactor Modal Styles
+ * =====================
+ * 
+ * Styles for the plan options, risk indicators, and implementation logs.
+ * Includes color-coded risks (Low/Mid/High) and progress states.
+ * 
+ * Author: Aryan Verma, Shan Truong, Jerry Wu
+ * Last Edited: 2026-01-17
+ */
+
+.refactor-modal {
+    max-width: 700px;
+}
+
+/* Form */
+.refactor-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.refactor-form textarea {
+    resize: vertical;
+    min-height: 120px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.refactor-error {
+    text-align: center;
+    padding: 16px;
+    color: var(--error);
+}
+
+.spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+/* Results */
+.refactor-results {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.results-header h3 {
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.option-card {
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.option-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.option-header h4 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Risk Badge */
+.risk-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.risk-bar {
+    width: 80px;
+    height: 6px;
+    background: var(--bg-secondary);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.risk-bar span {
+    display: block;
+    height: 100%;
+    background: var(--risk-color);
+    border-radius: 3px;
+    transition: width 0.3s ease;
+}
+
+.risk-label {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.option-description {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+}
+
+.option-actions-top {
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-voice-refactor {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.btn-voice-refactor:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+}
+
+.btn-voice-refactor svg {
+    color: var(--accent);
+}
+
+.audio-wrapper-refactor {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+}
+
+.btn-close-audio {
+    padding: 4px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.btn-close-audio:hover {
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.option-stats {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.option-stats span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* PR Plan */
+.pr-plan {
+    border-top: 1px solid var(--border-color);
+    padding-top: 16px;
+}
+
+.pr-plan h5 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+}
+
+.pr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pr-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+}
+
+.pr-order {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.pr-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.pr-title {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.pr-type {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: capitalize;
+}
+
+/* Notes */
+.option-notes {
+    border-top: 1px solid var(--border-color);
+    padding-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.notes-section h5 {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.notes-section ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.notes-section li {
+    font-size: 13px;
+    color: var(--text-secondary);
+    padding-left: 12px;
+    position: relative;
+}
+
+.notes-section li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: var(--text-muted);
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .option-notes {
+        grid-template-columns: 1fr;
+    }
+
+    .option-header {
+        flex-direction: column;
+    }
+
+    .risk-badge {
+        align-items: flex-start;
+    }
+}
+
+/* PR Actions */
+.option-actions {
+    border-top: 1px solid var(--border-color);
+    padding-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.create-pr-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-success {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    background: var(--success);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all var(--transition-fast);
+}
+
+.btn-success:hover {
+    background: #16a34a;
+    transform: translateY(-1px);
+}
+
+.pr-error {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--error);
+    font-size: 13px;
+}
+
+.pr-error .btn-secondary {
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+/* Generate Code Button */
+.generate-code-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.apply-success {
+    font-size: 14px;
+    color: var(--success);
+    font-weight: 500;
+}
+
+.apply-error {
+    font-size: 14px;
+    color: var(--error);
+}

@@ -1,0 +1,278 @@
+/**
+ * Landing Page Styles
+ * ===================
+ * 
+ * Implements a premium "dark mode" aesthetic with gradients, subtle animations,
+ * and high-contrast typography. Includes the hero section and input fields.
+ * 
+ * Author: Aryan Verma, Shan Truong, Jerry Wu
+ * Last Edited: 2026-01-17
+ */
+
+.landing {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 24px;
+    position: relative;
+    overflow: hidden;
+    background: #000;
+}
+
+/* Grid background - Vercel style */
+.landing::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 50%;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.6) 0%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.6) 0%, transparent 100%);
+    pointer-events: none;
+}
+
+/* Colorful gradient glow at bottom - like Vercel */
+.gradient-glow {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 400px;
+    background:
+        radial-gradient(ellipse 40% 60% at 20% 100%, rgba(0, 100, 255, 0.3) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 60% at 80% 100%, rgba(255, 50, 50, 0.3) 0%, transparent 60%),
+        radial-gradient(ellipse 30% 50% at 50% 100%, rgba(255, 150, 50, 0.2) 0%, transparent 50%);
+    pointer-events: none;
+}
+
+.landing-content {
+    width: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    position: relative;
+    z-index: 1;
+    text-align: center;
+}
+
+/* Header */
+.landing-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Haven title with soft white glow */
+.landing-header h1 {
+    font-size: 4.5rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: #fff;
+    text-shadow:
+        0 0 40px rgba(255, 255, 255, 0.4),
+        0 0 80px rgba(255, 255, 255, 0.2),
+        0 0 120px rgba(255, 255, 255, 0.1);
+}
+
+.tagline {
+    font-size: 1.25rem;
+    color: #888;
+    font-weight: 400;
+    max-width: 500px;
+    line-height: 1.6;
+}
+
+/* Buttons container */
+.landing-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.btn-primary-landing {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: inherit;
+    background: #fff;
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-primary-landing:hover {
+    background: #e5e5e5;
+}
+
+.btn-secondary-landing {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 500;
+    font-family: inherit;
+    background: transparent;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-secondary-landing:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Input section */
+.input-section {
+    width: 100%;
+    max-width: 500px;
+    margin-top: 16px;
+}
+
+.input-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.input-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    pointer-events: none;
+}
+
+.input-wrapper input {
+    width: 100%;
+    padding: 14px 14px 14px 48px;
+    font-size: 15px;
+    font-family: inherit;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: #fff;
+    outline: none;
+    transition: all 0.15s ease;
+}
+
+.input-wrapper input::placeholder {
+    color: #666;
+}
+
+.input-wrapper input:focus {
+    border-color: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Features */
+.features {
+    display: flex;
+    gap: 40px;
+    margin-top: 48px;
+}
+
+.feature {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.feature-icon {
+    font-size: 20px;
+    opacity: 0.8;
+}
+
+.feature-text {
+    text-align: center;
+}
+
+.feature-text h3 {
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+}
+
+.feature-text p {
+    font-size: 13px;
+    color: #666;
+}
+
+/* Spinner */
+.spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid transparent;
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Animation */
+.animate-slideUp {
+    animation: slideUp 0.5s ease forwards;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+    .landing-header h1 {
+        font-size: 3rem;
+    }
+
+    .tagline {
+        font-size: 1rem;
+    }
+
+    .features {
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .landing-buttons {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .btn-primary-landing,
+    .btn-secondary-landing {
+        width: 100%;
+        justify-content: center;
+    }
+}
