@@ -40,8 +40,8 @@ Usage:
         languages=["python", "javascript"]
     )
 
-Author: Jerry Wu
-Last Edited: 2026-01-13
+Author: Aryan Verma, Shan Truong, Jerry Wu 
+Last Edited: 2026-01-17
 """
 
 from datetime import datetime
