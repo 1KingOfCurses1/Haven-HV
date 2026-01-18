@@ -56,6 +56,7 @@ export const api = {
     conversations: (repoId) => `${API_BASE_URL}/api/repos/${repoId}/conversations`,
     conversation: (convId) => `${API_BASE_URL}/api/conversations/${convId}`,
     conversationMessages: (convId) => `${API_BASE_URL}/api/conversations/${convId}/messages`,
+    archiveConversation: (convId) => `${API_BASE_URL}/api/conversations/${convId}/archive`,
 
     // Voice endpoints
     voiceBriefing: `${API_BASE_URL}/api/voice/briefing`,

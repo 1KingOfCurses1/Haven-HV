@@ -54,6 +54,7 @@ class Conversation:
     created_at: datetime
     updated_at: datetime
     summary: str = ""
+    is_archived: bool = False
     messages: List[Message] = field(default_factory=list)
 
 
@@ -83,6 +84,7 @@ def _doc_to_conversation(doc: dict, messages: List[Message] = None) -> Conversat
         created_at=doc.get("created_at", datetime.utcnow()),
         updated_at=doc.get("updated_at", datetime.utcnow()),
         summary=doc.get("summary", ""),
+        is_archived=doc.get("is_archived", False),
         messages=messages or []
     )
 
@@ -138,7 +140,8 @@ class ConversationStore:
             "title": title,
             "created_at": now,
             "updated_at": now,
-            "summary": ""
+            "summary": "",
+            "is_archived": False
         }
         
         await conversations.insert_one(conv_doc)
@@ -151,6 +154,7 @@ class ConversationStore:
             created_at=now,
             updated_at=now,
             summary="",
+            is_archived=False,
             messages=[]
         )
     
@@ -242,6 +246,7 @@ class ConversationStore:
         self,
         repo_id: str,
         user_id: Optional[str] = None,
+        include_archived: bool = False,
         limit: int = 50
     ) -> List[Conversation]:
         """
@@ -250,6 +255,7 @@ class ConversationStore:
         Args:
             repo_id: The repository ID
             user_id: Optional user ID to filter by
+            include_archived: Whether to include archived conversations
             limit: Maximum number to return
         
         Returns:
@@ -260,6 +266,9 @@ class ConversationStore:
         query = {"repo_id": repo_id}
         if user_id:
             query["user_id"] = user_id
+        
+        if not include_archived:
+            query["is_archived"] = {"$ne": True}
         
         cursor = conversations.find(query).sort("updated_at", -1).limit(limit)
         
@@ -285,6 +294,26 @@ class ConversationStore:
         result = await conversations.update_one(
             {"_id": conversation_id},
             {"$set": {"title": title, "updated_at": datetime.utcnow()}}
+        )
+        
+        return result.modified_count > 0
+
+    async def archive_conversation(self, conversation_id: str, is_archived: bool = True) -> bool:
+        """
+        Archives or unarchives a conversation.
+        
+        Args:
+            conversation_id: The conversation ID
+            is_archived: Whether to archive (True) or unarchive (False)
+        
+        Returns:
+            True if updated, False if not found
+        """
+        conversations = get_collection("conversations")
+        
+        result = await conversations.update_one(
+            {"_id": conversation_id},
+            {"$set": {"is_archived": is_archived, "updated_at": datetime.utcnow()}}
         )
         
         return result.modified_count > 0

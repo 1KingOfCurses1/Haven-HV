@@ -16,11 +16,13 @@
 
 import { useState } from 'react'
 import './LandingPage.css'
+import LearnMoreModal from './LearnMoreModal'
 
 function LandingPage({ onAnalyze }) {
     const [repoUrl, setRepoUrl] = useState('')
     const [isLoading, setIsLoading] = useState(false)
     const [showInput, setShowInput] = useState(false)
+    const [showLearnMore, setShowLearnMore] = useState(false)
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -57,7 +59,10 @@ function LandingPage({ onAnalyze }) {
                             </svg>
                             Analyze Repository
                         </button>
-                        <button className="btn-secondary-landing">
+                        <button
+                            className="btn-secondary-landing"
+                            onClick={() => setShowLearnMore(true)}
+                        >
                             Learn More
                         </button>
                     </div>
@@ -127,6 +132,10 @@ function LandingPage({ onAnalyze }) {
                     </div>
                 </div>
             </div>
+
+            {showLearnMore && (
+                <LearnMoreModal onClose={() => setShowLearnMore(false)} />
+            )}
         </div>
     )
 }

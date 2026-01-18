@@ -65,6 +65,7 @@ class ConversationSummaryResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     message_count: int = 0
+    is_archived: bool = False
 
 
 class ConversationDetailResponse(BaseModel):
@@ -139,9 +140,13 @@ async def list_conversations(repo_id: str, request: Request):
     user = await get_optional_user(request)
     user_id = user.id if user else None
     
+    # Check if archived should be included
+    include_archived = request.query_params.get("include_archived", "false").lower() == "true"
+    
     conversations = await conversation_store.get_conversations_for_repo(
         repo_id=repo_id,
-        user_id=user_id
+        user_id=user_id,
+        include_archived=include_archived
     )
     
     return ConversationListResponse(
@@ -152,7 +157,8 @@ async def list_conversations(repo_id: str, request: Request):
                 title=c.title,
                 created_at=c.created_at,
                 updated_at=c.updated_at,
-                message_count=len(c.messages)
+                message_count=len(c.messages),
+                is_archived=c.is_archived
             )
             for c in conversations
         ],
@@ -500,6 +506,23 @@ async def update_conversation(conv_id: str, req: UpdateConversationRequest, requ
         raise HTTPException(status_code=404, detail="Conversation not found")
     
     return {"success": True, "title": req.title}
+
+
+class ArchiveConversationRequest(BaseModel):
+    is_archived: bool
+
+
+@router.patch("/conversations/{conv_id}/archive")
+async def archive_conversation(conv_id: str, req: ArchiveConversationRequest, request: Request):
+    """
+    Archive or unarchive a conversation.
+    """
+    success = await conversation_store.archive_conversation(conv_id, req.is_archived)
+    
+    if not success:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    
+    return {"success": True, "is_archived": req.is_archived}
 
 
 @router.delete("/conversations/{conv_id}")

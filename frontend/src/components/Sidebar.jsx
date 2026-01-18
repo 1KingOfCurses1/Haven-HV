@@ -91,6 +91,56 @@ function Sidebar({
         onNewChat()  // Start a new chat when selecting a repo
     }
 
+    const handleDeleteConversation = async (e, convId, repoId) => {
+        e.stopPropagation()
+        if (!window.confirm('Are you sure you want to delete this conversation?')) return
+
+        try {
+            const response = await fetch(api.conversation(convId), {
+                method: 'DELETE',
+                credentials: 'include'
+            })
+            if (response.ok) {
+                // Remove from local state
+                setConversations(prev => ({
+                    ...prev,
+                    [repoId]: prev[repoId].filter(c => c.id !== convId)
+                }))
+                // If the deleted conversation was the active one, start a new chat
+                if (currentConversation?.id === convId) {
+                    onNewChat()
+                }
+            }
+        } catch (error) {
+            console.error('Failed to delete conversation:', error)
+        }
+    }
+
+    const handleArchiveConversation = async (e, convId, repoId) => {
+        e.stopPropagation()
+        try {
+            const response = await fetch(api.archiveConversation(convId), {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ is_archived: true }),
+                credentials: 'include'
+            })
+            if (response.ok) {
+                // Remove from local state (since we filter out archived by default)
+                setConversations(prev => ({
+                    ...prev,
+                    [repoId]: prev[repoId].filter(c => c.id !== convId)
+                }))
+                // If the archived conversation was the active one, start a new chat
+                if (currentConversation?.id === convId) {
+                    onNewChat()
+                }
+            }
+        } catch (error) {
+            console.error('Failed to archive conversation:', error)
+        }
+    }
+
     return (
         <>
             {/* Toggle button when sidebar is closed */}
@@ -193,10 +243,30 @@ function Sidebar({
                                                             onClick={() => onSelectConversation(conv, repo)}
                                                             title={conv.title}
                                                         >
-                                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-                                                            </svg>
                                                             <span className="conversation-title">{conv.title}</span>
+                                                            <div className="conversation-actions">
+                                                                <button
+                                                                    className="btn-action"
+                                                                    onClick={(e) => handleArchiveConversation(e, conv.id, repo.id)}
+                                                                    title="Archive Chat"
+                                                                >
+                                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                                        <polyline points="21 8 21 21 3 21 3 8"></polyline>
+                                                                        <rect x="1" y="3" width="22" height="5"></rect>
+                                                                        <line x1="10" y1="12" x2="14" y2="12"></line>
+                                                                    </svg>
+                                                                </button>
+                                                                <button
+                                                                    className="btn-action delete"
+                                                                    onClick={(e) => handleDeleteConversation(e, conv.id, repo.id)}
+                                                                    title="Delete Chat"
+                                                                >
+                                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                                        <polyline points="3 6 5 6 21 6"></polyline>
+                                                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                                                                    </svg>
+                                                                </button>
+                                                            </div>
                                                         </button>
                                                     ))}
                                                 </div>
