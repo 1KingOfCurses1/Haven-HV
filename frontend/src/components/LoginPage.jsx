@@ -15,6 +15,7 @@
 
 import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
+import PasswordInput from './PasswordInput'
 import './LoginPage.css'
 
 function LoginPage() {
@@ -204,8 +205,7 @@ function LoginPage() {
                         )}
 
                         <div className="form-group">
-                            <input
-                                type="password"
+                            <PasswordInput
                                 name="password"
                                 placeholder="Password"
                                 value={formData.password}
@@ -216,8 +216,7 @@ function LoginPage() {
 
                         {mode === 'register' && (
                             <div className="form-group">
-                                <input
-                                    type="password"
+                                <PasswordInput
                                     name="confirmPassword"
                                     placeholder="Confirm Password"
                                     value={formData.confirmPassword}

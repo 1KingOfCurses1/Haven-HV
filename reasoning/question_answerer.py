@@ -109,10 +109,21 @@ class QuestionAnswerer:
         question: str,
         history: Optional[list[Question]] = None,
         summary: str = "",
-        repo_metadata: Optional[dict] = None
+        repo_metadata: Optional[dict] = None,
+        user_profile: Optional[dict] = None,
+        response_depth: str = "standard"
     ) -> Answer:
         """
         Main entry point. Returns complete answer with citations.
+        
+        Args:
+            repo_id: Repository to query
+            question: User's question
+            history: Previous Q&A history
+            summary: Conversation summary
+            repo_metadata: Repository info
+            user_profile: Global user profile (name, school, etc.) - persists across repos
+            response_depth: "brief", "standard", or "in_depth" for adaptive verbosity
         """
         # Create question object
         q = Question(
@@ -126,9 +137,10 @@ class QuestionAnswerer:
             repo_id, question, q.type
         )
         
-        # Generate answer using LLM
+        # Generate answer using LLM with user profile and response depth
         raw_answer = await self.generate_answer(
-            question, chunks, repo_metadata or {"repo_id": repo_id}, history, summary=summary
+            question, chunks, repo_metadata or {"repo_id": repo_id}, history, 
+            summary=summary, user_profile=user_profile, response_depth=response_depth
         )
         
         # Parse citations from the answer
@@ -387,11 +399,22 @@ class QuestionAnswerer:
         chunks: list[RetrievedChunk],
         repo_metadata: dict,
         history: Optional[list[Question]] = None,
-        summary: str = ""
+        summary: str = "",
+        user_profile: Optional[dict] = None,
+        response_depth: str = "standard"
     ) -> str:
         """
         Calls LLM to generate answer. Returns raw LLM output.
         Uses multi-provider client with automatic fallback (Gemini → OpenAI → Anthropic).
+        
+        Args:
+            question: User's question
+            chunks: Retrieved code chunks for context
+            repo_metadata: Repository info
+            history: Previous Q&A history
+            summary: Conversation summary
+            user_profile: Global user profile (name, school, etc.) for personalization
+            response_depth: "brief", "standard", or "in_depth" for adaptive verbosity
         """
         client = await self._get_llm_client()
         
@@ -416,47 +439,92 @@ class QuestionAnswerer:
                 ans_text = h.answer.text if h.answer else "No answer"
                 history_entries.append(f"User: {h.text}\nAssistant: {ans_text}")
             history_text += "\nRecent Conversation History:\n" + "\n---\n".join(history_entries) + "\n"
+        
+        # Build USER PROFILE section (GLOBAL - persists across all repos)
+        profile_text = ""
+        if user_profile:
+            profile_parts = []
+            if user_profile.get("display_name"):
+                profile_parts.append(f"- Name: {user_profile['display_name']}")
+            if user_profile.get("school"):
+                profile_parts.append(f"- School: {user_profile['school']}")
+            if user_profile.get("interests"):
+                profile_parts.append(f"- Interests: {user_profile['interests']}")
+            if user_profile.get("preferences"):
+                profile_parts.append(f"- Preferences: {user_profile['preferences']}")
+            
+            if profile_parts:
+                profile_text = "USER PROFILE (global, use for personalization):\n" + "\n".join(profile_parts) + "\n\n"
 
         # Repo specific info
-        repo_info = f"REPOSITORY METADATA:\n"
+        repo_info = f"REPOSITORY CONTEXT (local to this repo):\n"
         repo_info += f"- Name: {repo_metadata.get('name', 'Unknown')}\n"
         repo_info += f"- Owner/Author: {repo_metadata.get('owner', 'Unknown')}\n"
         repo_info += f"- URL: {repo_metadata.get('url', 'Unknown')}\n"
         if repo_metadata.get('description'):
             repo_info += f"- Description: {repo_metadata.get('description')}\n"
         repo_info += f"- Stats: {repo_metadata.get('file_count', 0)} files, {repo_metadata.get('line_count', 0)} lines\n"
+        
+        # Build DEPTH-SPECIFIC instructions based on response_depth
+        if response_depth == "brief":
+            depth_instructions = """RESPONSE DEPTH: BRIEF
+- Give a SHORT, direct answer (1-3 sentences max)
+- No extra context, no sections, no headings
+- Simple question = simple answer
+- Do NOT over-explain"""
+            max_tokens = 500
+        elif response_depth == "in_depth":
+            depth_instructions = """RESPONSE DEPTH: IN-DEPTH (user explicitly requested detail)
+- Provide EXPANDED, thorough explanations
+- Explain WHY things work, not just WHAT they are
+- Describe interactions between files/modules
+- Include architecture patterns and design decisions
+- Use examples where helpful
+- Structure with clear sections if covering multiple topics
+- Length is ENCOURAGED — be comprehensive"""
+            max_tokens = 4000
+        else:  # standard
+            depth_instructions = """RESPONSE DEPTH: STANDARD
+- Clear explanations with moderate detail
+- Enough context to understand relationships
+- Be helpful but avoid unnecessary tangents
+- Brief per-item explanations for lists"""
+            max_tokens = 1500
 
-        prompt = f"""You are HAVEN, an ELITE AI STAFF ENGINEER with 20+ years of experience.
-You are helping the user understand this codebase. Speak with ABSOLUTE AUTHORITY and CONFIDENCE.
+        # Build comprehensive system instructions
+        system_instructions = f"""You are HAVEN, an AI assistant for code repositories that also learns and remembers user preferences.
 
-{repo_info}
+{depth_instructions}
 
-Your primary goal is to be intelligent, decisive, and accurate. 
-- If you find the answer, state it clearly as a fact.
-- Do NOT use hedging language like "I think", "It seems", or "possibly".
-- Use the provided context to explain HOW things work, not just WHAT they are.
-- If you see architectural patterns (MVVM, Singleton, etc.), point them out.
+IDENTITY RULES (CRITICAL — never violate these):
+1. NEVER claim the user's name is the repo author, repo owner, GitHub username, or anything inferred from metadata.
+2. Only sources of truth for user identity: explicit user statements OR the USER PROFILE section below.
+3. If asked "what is my name?" and no name is in USER PROFILE, respond: "I don't know yet — what should I call you?"
 
-CONTEXT (Code & Documentation):
+RESPONSE DISCIPLINE:
+1. If user specifies a constraint ("3–5 sentences", "brief", "in depth"), you MUST comply exactly.
+2. If user gives a statement (not a question), treat as info update — respond with 1-sentence acknowledgment only.
+3. Default: short helpful answers. Only expand when explicitly asked OR complexity demands it.
+4. Adaptive verbosity: simple question → 2-6 lines; complex OR user asks for depth → structured explanation.
+
+OUTPUT FORMAT RULES:
+- Don't add extra sections unless asked for depth or complexity demands it.
+- Don't explain "how you inferred" unless explicitly asked.
+- Don't invent confidence numbers or add long disclaimers.
+- Use the user's name from USER PROFILE for personalization if available."""
+
+        prompt = f"""{system_instructions}
+
+{profile_text}{repo_info}
+
+CODE CONTEXT:
 {context}
 
 {history_text}
 
 USER QUESTION: {question}
 
-INSTRUCTIONS FOR ANSWER:
-1. Be technical, brilliant, and highly structured.
-2. Use **Premium Markdown** formatting (Gemini/ChatGPT style):
-   - **ALWAYS** use `###` subheadings for distinct logical sections.
-   - **ALWAYS** use **bolding** for file names, class names, functions, and key technical terms.
-   - Use `inline code` for variables and small snippets.
-   - Use full ```code blocks``` for multi-line implementation details.
-   - Use clean, spaced bullet points for lists.
-   - Ensure a **double newline** between all blocks (paragraphs, headers, lists) for high readability.
-3. Avoid dense blocks of text. If a paragraph is longer than 3-4 lines, break it up or use a list.
-4. Speak with the authority of an Elite Staff Engineer. No fluff, no filler.
-
-LEAD STAFF ENGINEER RESPONSE:"""
+Provide an answer matching the specified response depth. Use markdown for code references (`file.py`, `function_name`)."""
         
         if client is None:
             # Mock response for testing
@@ -468,9 +536,9 @@ LEAD STAFF ENGINEER RESPONSE:"""
             response = await client.complete(
                 prompt,
                 LLMOptions(
-                    system_prompt="You are HAVEN, a decisive and brilliant AI Staff Engineer.",
-                    max_tokens=config.llm.max_tokens,
-                    temperature=0.2 # Lower temperature for more factual authority
+                    system_prompt=f"You are HAVEN. Response depth: {response_depth}. Follow identity rules and response discipline precisely. Never infer user identity from repo metadata.",
+                    max_tokens=max_tokens,  # Dynamic based on depth
+                    temperature=0.2
                 )
             )
             return response.content

@@ -29,18 +29,14 @@
 
 .sidebar-toggle-btn.closed {
     position: fixed;
-    left: 12px;
-    top: 12px;
+    left: 16px;
+    top: 16px;
     z-index: 99;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    padding: 8px;
-    color: #888;
-    cursor: pointer;
-    transition: all 0.2s ease;
+    /* Inherits styling from .btn-icon in index.css */
+    /* Button is 40px × 40px with 20px × 20px icon, matches the back button exactly */
 }
 
+/* Hover state is inherited from .btn-icon */
 .sidebar-toggle-btn.closed:hover {
     background: rgba(255, 255, 255, 0.1);
     color: #fff;

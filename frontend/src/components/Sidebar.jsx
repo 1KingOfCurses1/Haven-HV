@@ -12,12 +12,13 @@
  * - Layout toggling (expand/collapse)
  * 
  * Author: Aryan Verma, Shan Truong, Jerry Wu
- * Last Edited: 2026-01-17
+ * Last Edited: 2026-01-18
  */
 
 import { useState, useEffect } from 'react'
 import './Sidebar.css'
 import api from '../config'
+import { apiFetch } from '../apiClient'
 
 function Sidebar({
     user,
@@ -63,9 +64,7 @@ function Sidebar({
     const fetchConversations = async (repoId) => {
         setLoadingConvs(prev => ({ ...prev, [repoId]: true }))
         try {
-            const response = await fetch(api.conversations(repoId), {
-                credentials: 'include'
-            })
+            const response = await apiFetch(api.conversations(repoId))
             if (response.ok) {
                 const data = await response.json()
                 setConversations(prev => ({
@@ -96,11 +95,11 @@ function Sidebar({
         <>
             {/* Toggle button when sidebar is closed */}
             {!isOpen && (
-                <button className="sidebar-toggle-btn closed" onClick={onToggle}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <button className="btn-icon sidebar-toggle-btn closed" onClick={onToggle} aria-label="Open sidebar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                         <line x1="3" y1="12" x2="21" y2="12"></line>
-                        <line x1="3" y1="6" x2="21" y2="6"></line>
-                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                        <line x1="3" y1="7" x2="21" y2="7"></line>
+                        <line x1="3" y1="17" x2="21" y2="17"></line>
                     </svg>
                 </button>
             )}
@@ -109,7 +108,7 @@ function Sidebar({
                 {/* Header */}
                 <div className="sidebar-header">
                     <h1 className="sidebar-logo">Haven</h1>
-                    <button className="sidebar-toggle" onClick={onToggle}>
+                    <button className="sidebar-toggle" onClick={onToggle} aria-label="Close sidebar">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <polyline points="15 18 9 12 15 6"></polyline>
                         </svg>

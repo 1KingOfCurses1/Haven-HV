@@ -36,9 +36,21 @@
     gap: 16px;
 }
 
+/* Header controls container - holds icon buttons (hamburger when visible, back arrow) */
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Reserve space for hamburger button when sidebar is closed to prevent overlap */
+.main-content:not(.sidebar-open) .header-left {
+    padding-left: 64px; /* Reserve space for fixed hamburger: 16px (left) + 40px (button) + 8px (gap) */
+}
+
+/* Back button inherits styling from .btn-icon in index.css */
 .back-btn {
-    padding: 8px;
-    border-radius: var(--radius-md);
+    /* Styling is handled by .btn-icon class */
 }
 
 .repo-info {
@@ -50,6 +62,8 @@
 .repo-info h1 {
     font-size: 1.25rem;
     font-weight: 600;
+    line-height: 1;
+    margin: 0;
 }
 
 .repo-badge {
@@ -61,11 +75,17 @@
     border: 1px solid var(--border-color);
     border-radius: 100px;
     font-size: 13px;
+    line-height: 1;
     color: var(--text-secondary);
+}
+
+.repo-badge svg {
+    display: block;
 }
 
 .header-actions {
     display: flex;
+    align-items: center;
     gap: 8px;
 }
 
@@ -449,6 +469,11 @@
 @media (max-width: 640px) {
     .chat-header {
         padding: 12px 16px;
+    }
+
+    /* Maintain spacing for hamburger button on mobile */
+    .main-content:not(.sidebar-open) .header-left {
+        padding-left: 64px; /* Same as desktop - keep consistent */
     }
 
     .header-actions {

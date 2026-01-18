@@ -405,7 +405,9 @@ class Orchestrator:
         self,
         repo_id: str,
         question: str,
-        summary: str = ""
+        summary: str = "",
+        user_profile: Optional[dict] = None,
+        response_depth: str = "standard"
     ) -> Answer:
         """
         Answer a question about the repository.
@@ -419,6 +421,9 @@ class Orchestrator:
         Args:
             repo_id: Repository to query
             question: Natural language question
+            summary: Conversation summary for context
+            user_profile: Global user profile (name, school, etc.) for personalization
+            response_depth: "brief", "standard", or "in_depth" for adaptive verbosity
         
         Returns:
             Answer object with text and citations
@@ -448,8 +453,16 @@ class Orchestrator:
         # Get recent history
         history = await self.get_question_history(repo_id, limit=5)
 
-        # Generate answer
-        answer = await question_answerer.answer(repo_id, question, history, summary=summary, repo_metadata=repo_meta)
+        # Generate answer with user profile and response depth
+        answer = await question_answerer.answer(
+            repo_id, 
+            question, 
+            history, 
+            summary=summary, 
+            repo_metadata=repo_meta,
+            user_profile=user_profile,
+            response_depth=response_depth  # Pass depth level for adaptive verbosity
+        )
         
         # Save to history
         q = Question(repo_id=repo_id, text=question)

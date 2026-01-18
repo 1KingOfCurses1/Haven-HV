@@ -11,7 +11,7 @@
  * - Chat: Main Q&A and refactor interface
  * 
  * Author: Aryan Verma, Shan Truong, Jerry Wu
- * Last Edited: 2026-01-17
+ * Last Edited: 2026-01-18
  */
 
 import { useState, useEffect } from 'react'
@@ -23,6 +23,7 @@ import ChatInterface from './components/ChatInterface'
 import ProcessingScreen from './components/ProcessingScreen'
 import Sidebar from './components/Sidebar'
 import api from './config'
+import { apiFetch, getSessionId } from './apiClient'
 
 function AppContent() {
   const { user, isAuthenticated, isGuest, loading, logout, exitGuestMode } = useAuth()
@@ -33,6 +34,12 @@ function AppContent() {
   const [userRepos, setUserRepos] = useState([])
   const [sidebarOpen, setSidebarOpen] = useState(true)
   const [conversationRefreshTrigger, setConversationRefreshTrigger] = useState(0)
+
+  // Initialize session ID on app load (for guest persistence)
+  useEffect(() => {
+    const sessionId = getSessionId()
+    console.log('[APP] Session ID initialized:', sessionId)
+  }, [])
 
   // Reset all app state (called on logout to prevent data leakage)
   const resetAppState = () => {
@@ -69,7 +76,7 @@ function AppContent() {
 
   const fetchUserRepos = async () => {
     try {
-      const response = await fetch(api.userRepos, { credentials: 'include' })
+      const response = await apiFetch(api.userRepos)
       if (response.ok) {
         const data = await response.json()
         setUserRepos(data.repositories || [])
@@ -107,10 +114,8 @@ function AppContent() {
     try {
       // Start repository analysis (now runs synchronously)
       console.log('Starting analysis for:', repoUrl)
-      const response = await fetch(api.repos, {
+      const response = await apiFetch(api.repos, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({ url: repoUrl })
       })
 
@@ -148,7 +153,7 @@ function AppContent() {
       // Check if analysis is complete (status = ready)
       if (data.status === 'ready') {
         // Fetch full repo details
-        const repoRes = await fetch(api.repo(data.id), { credentials: 'include' })
+        const repoRes = await apiFetch(api.repo(data.id))
         if (!repoRes.ok) {
           throw new Error('Failed to fetch repository details')
         }
@@ -164,7 +169,7 @@ function AppContent() {
         // If not ready, poll for status
         const pollStatus = async () => {
           try {
-            const statusRes = await fetch(api.repoStatus(data.id), { credentials: 'include' })
+            const statusRes = await apiFetch(api.repoStatus(data.id))
             if (!statusRes.ok) {
               throw new Error('Failed to fetch repository status')
             }
@@ -173,7 +178,7 @@ function AppContent() {
             setProcessingStatus(statusData)
 
             if (statusData.status === 'ready') {
-              const repoRes = await fetch(api.repo(data.id), { credentials: 'include' })
+              const repoRes = await apiFetch(api.repo(data.id))
               if (!repoRes.ok) {
                 throw new Error('Failed to fetch repository details')
               }
@@ -235,7 +240,7 @@ function AppContent() {
   const handleSelectRepo = async (repo) => {
     // Load repo and show chat (with new conversation)
     try {
-      const repoRes = await fetch(api.repo(repo.id), { credentials: 'include' })
+      const repoRes = await apiFetch(api.repo(repo.id))
       const repoData = await repoRes.json()
       setCurrentRepo(repoData)
       setCurrentConversation(null)  // Start with new chat
@@ -250,7 +255,7 @@ function AppContent() {
     try {
       let repoData = currentRepo
       if (!repoData || repoData.id !== repo.id) {
-        const repoRes = await fetch(api.repo(repo.id), { credentials: 'include' })
+        const repoRes = await apiFetch(api.repo(repo.id))
         repoData = await repoRes.json()
         setCurrentRepo(repoData)
       }
