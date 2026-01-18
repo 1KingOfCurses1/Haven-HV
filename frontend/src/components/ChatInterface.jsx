@@ -11,7 +11,7 @@
  * - Tool integration for visualization and planning
  * 
  * Author: Aryan Verma, Shan Truong, Jerry Wu
- * Last Edited: 2026-01-17
+ * Last Edited: 2026-01-18
  */
 
 import { useState, useRef, useEffect } from 'react'
@@ -23,6 +23,7 @@ import AudioPlayer from './AudioPlayer'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import api from '../config'
+import { apiFetch } from '../apiClient'
 
 function ChatInterface({ repo, conversation, onConversationCreated, onBack }) {
     const [messages, setMessages] = useState([])
@@ -64,9 +65,7 @@ function ChatInterface({ repo, conversation, onConversationCreated, onBack }) {
 
     const loadConversation = async (convId) => {
         try {
-            const response = await fetch(api.conversation(convId), {
-                credentials: 'include'
-            })
+            const response = await apiFetch(api.conversation(convId))
             if (response.ok) {
                 const data = await response.json()
                 // Convert API messages to our format
@@ -118,10 +117,8 @@ function ChatInterface({ repo, conversation, onConversationCreated, onBack }) {
 
             // If no conversation exists, create one with the first message
             if (!convId) {
-                const createResponse = await fetch(api.conversations(repo.id), {
+                const createResponse = await apiFetch(api.conversations(repo.id), {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
                     body: JSON.stringify({ message: userMessageContent })
                 })
 
@@ -142,10 +139,8 @@ function ChatInterface({ repo, conversation, onConversationCreated, onBack }) {
                 }
             } else {
                 // Add user message to existing conversation
-                await fetch(api.conversationMessages(convId), {
+                await apiFetch(api.conversationMessages(convId), {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
                     body: JSON.stringify({
                         role: 'user',
                         content: userMessageContent
@@ -154,10 +149,8 @@ function ChatInterface({ repo, conversation, onConversationCreated, onBack }) {
             }
 
             // Get AI response via the Q&A endpoint
-            const qaResponse = await fetch(api.questions(repo.id), {
+            const qaResponse = await apiFetch(api.questions(repo.id), {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
                 body: JSON.stringify({ question: userMessageContent })
             })
 
@@ -166,10 +159,8 @@ function ChatInterface({ repo, conversation, onConversationCreated, onBack }) {
 
             // Save assistant message to conversation
             if (convId) {
-                await fetch(api.conversationMessages(convId), {
+                await apiFetch(api.conversationMessages(convId), {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    credentials: 'include',
                     body: JSON.stringify({
                         role: 'assistant',
                         content: assistantContent,
@@ -212,11 +203,13 @@ function ChatInterface({ repo, conversation, onConversationCreated, onBack }) {
             {/* Header */}
             <header className="chat-header">
                 <div className="header-left">
-                    <button className="btn-ghost back-btn" onClick={onBack}>
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path d="M19 12H5M12 19l-7-7 7-7" />
-                        </svg>
-                    </button>
+                    <div className="header-controls">
+                        <button className="btn-icon back-btn" onClick={onBack} aria-label="Back to main page">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M19 12H5M12 19l-7-7 7-7" />
+                            </svg>
+                        </button>
+                    </div>
                     <div className="repo-info">
                         <h1>Haven</h1>
                         <div className="repo-badge">
